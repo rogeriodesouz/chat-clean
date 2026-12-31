@@ -1,0 +1,121 @@
+{
+ "titulo": "Chat Clean",
+ "resumo": "Exemplo com dados fictícios: 9 conversas analisadas e nenhuma excluída.",
+ "secoes": [
+  {
+   "titulo": "Riscos antes da limpeza",
+   "itens": [
+    "Site da padaria: o projeto não tem cópia fora do computador.",
+    "Uma conversa contém uma chave de acesso. Revogue a chave; excluir a conversa não basta."
+   ]
+  },
+  {
+   "titulo": "Conhecimento preservado",
+   "tabela": [
+    [
+     "Projeto",
+     "Decisão",
+     "Pendência"
+    ],
+    [
+     "Biblioteca do bairro",
+     "Funcionar sem internet",
+     "Testar no celular"
+    ],
+    [
+     "Site da padaria",
+     "Pedidos por mensagem",
+     "Publicar"
+    ]
+   ]
+  },
+  {
+   "titulo": "Candidatas à exclusão",
+   "textos": [
+    "Cada exclusão precisa de uma confirmação própria."
+   ],
+   "tabela": [
+    [
+     "Conversa",
+     "Por que excluir",
+     "O que fica preservado"
+    ],
+    [
+     "Site da padaria (cópia)",
+     "Cópia integral",
+     "Conversa original"
+    ],
+    [
+     "teste",
+     "Vazia",
+     "Nada a preservar"
+    ]
+   ]
+  }
+ ],
+ "conversas": [
+  {
+   "n": 0,
+   "classe": "A",
+   "data": "10/03/2026",
+   "titulo": "Aplicativo da biblioteca do bairro",
+   "motivo": "Conversa principal do projeto, com as decisões"
+  },
+  {
+   "n": 1,
+   "classe": "A",
+   "data": "11/03/2026",
+   "titulo": "Site da padaria",
+   "motivo": "Projeto ativo; falta publicar"
+  },
+  {
+   "n": 2,
+   "classe": "B",
+   "data": "12/03/2026",
+   "titulo": "Como fazer cópia de segurança",
+   "motivo": "Passo a passo reaproveitável"
+  },
+  {
+   "n": 3,
+   "classe": "B",
+   "data": "13/03/2026",
+   "titulo": "Comparação de bancos de dados",
+   "motivo": "Referência técnica"
+  },
+  {
+   "n": 4,
+   "classe": "B",
+   "data": "14/03/2026",
+   "titulo": "Modelo de planilha de gastos",
+   "motivo": "Fórmulas usadas em outro projeto"
+  },
+  {
+   "n": 5,
+   "classe": "C",
+   "data": "15/03/2026",
+   "titulo": "Tradução de um convite",
+   "motivo": "Tarefa concluída"
+  },
+  {
+   "n": 6,
+   "classe": "C",
+   "data": "16/03/2026",
+   "titulo": "Erro na impressora",
+   "motivo": "Dúvida resolvida"
+  },
+  {
+   "n": 7,
+   "classe": "D",
+   "data": "17/03/2026",
+   "titulo": "Site da padaria (cópia)",
+   "motivo": "Nenhuma resposta exclusiva"
+  },
+  {
+   "n": 8,
+   "classe": "D",
+   "data": "18/03/2026",
+   "titulo": "teste",
+   "motivo": "Conversa sem conteúdo"
+  }
+ ]
+}

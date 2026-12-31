@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-tema="neural"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Chat Clean</title>
+<style>
+/* Novo tema: copie um bloco, troque o nome e acrescente uma <option> em "Aparência". */
+[data-tema=neural]{color-scheme:dark;--fundo:#020817;--painel:#071a30;--linha:#1c4f7c;--texto:#e6f2ff;--suave:#a3bdd6;--cor:#4cc2ff;--valor:#4fe3c8}
+[data-tema=arquivo]{color-scheme:light;--fundo:#efe5d0;--painel:#faf4e6;--linha:#b9a27a;--texto:#33261a;--suave:#69553d;--cor:#7a3e12;--valor:#7a5000}
+[data-tema=claro]{color-scheme:light;--fundo:#f3f6fa;--painel:#fff;--linha:#bccada;--texto:#13202e;--suave:#4c6075;--cor:#0a5c9c;--valor:#0b6b5a}
+[data-tema=basica]{color-scheme:light dark;--fundo:Canvas;--painel:Canvas;--linha:GrayText;--texto:CanvasText;--suave:CanvasText;--cor:LinkText;--valor:CanvasText}
+*{box-sizing:border-box}
+body{margin:0;background:var(--fundo);color:var(--texto);font:16px/1.6 "Segoe UI",system-ui,sans-serif}
+:focus-visible{outline:2px solid var(--valor);outline-offset:2px}
+.barra{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;padding:10px 24px;border-bottom:1px solid var(--linha)}
+.barra b{margin-right:auto}label{font-size:14px;color:var(--suave);display:flex;gap:6px;align-items:center}
+select,input,button{font:inherit;color:var(--texto);background:var(--painel);border:1px solid var(--linha);border-radius:8px;padding:7px 10px}
+input[type=color]{width:42px;height:38px;padding:3px}button{cursor:pointer}
+.capa{max-width:1240px;margin:auto;padding:24px;display:grid;grid-template-columns:minmax(260px,1fr) minmax(0,2fr);gap:24px;align-items:center}
+[data-tema=neural] .capa{max-width:none;padding-inline:max(24px,calc(50vw - 596px));background:radial-gradient(circle at 68% 55%,#0b3a68 0,transparent 48%)}
+h1{font-size:clamp(34px,4.4vw,60px);line-height:1.05;margin:0 0 14px}h2{font-size:24px;line-height:1.25;margin:0 0 12px;color:var(--cor)}
+.capa p{margin:0;color:var(--suave)}svg{width:100%;height:auto;display:block}
+[data-tema=basica] svg{display:none}[data-tema=basica] .capa{grid-template-columns:1fr}
+.fio{fill:none;stroke:var(--cor);stroke-width:2;opacity:.75}.anel{fill:none;stroke:var(--cor)}.ponto{fill:var(--cor)}
+.cartao rect{fill:var(--painel);stroke:var(--cor);stroke-width:2}.cartao text{fill:var(--texto);font-size:23px}.cartao .num{fill:var(--valor);font-size:46px;font-weight:600}
+.nucleo rect{fill:var(--painel);stroke:var(--cor);stroke-width:3}.nucleo text{fill:var(--cor);font-size:24px;font-weight:600;text-anchor:middle}
+[data-tema=neural] .nucleo,[data-tema=neural] .cartao{filter:drop-shadow(0 0 9px #1689d8)}
+main{max-width:1240px;margin:auto;padding:0 24px 24px}
+section{background:var(--painel);border:1px solid var(--linha);border-radius:12px;padding:24px;margin-top:24px}
+.rola{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:15px}th,td{text-align:left;vertical-align:top;padding:9px 14px 9px 0;border-bottom:1px solid var(--linha)}th{color:var(--suave)}
+.filtros{display:flex;flex-wrap:wrap;gap:8px}.filtros input{flex:1 1 220px}button[aria-pressed=true]{background:var(--cor);color:var(--fundo);border-color:var(--cor)}
+[data-tema=basica] button[aria-pressed=true]{background:Highlight;color:HighlightText}
+@media(max-width:800px){.capa{grid-template-columns:1fr;padding:20px 16px}.barra{padding:10px 16px}main{padding:0 16px 16px}section{padding:16px}}
+</style></head><body>
+<div class="barra"><b>Chat Clean</b><label>Aparência <select id="tema"><option value="neural">Neural</option><option value="arquivo">Arquivo antigo</option><option value="claro">Claro</option><option value="basica">Básica</option></select></label><label id="rotulo-cor">Destaque <input type="color" id="cor"></label><button id="padrao">Restaurar</button></div>
+<header class="capa"><div><h1 id="titulo"></h1><p id="resumo"></p></div>
+<svg viewBox="0 0 800 560" aria-hidden="true"><g id="pontos"></g>
+<ellipse class="anel" cx="400" cy="490" rx="150" ry="28"/><ellipse class="anel" cx="400" cy="490" rx="225" ry="43" opacity=".55"/><ellipse class="anel" cx="400" cy="490" rx="310" ry="58" opacity=".25"/>
+<path class="fio" d="M310 230C270 230 280 130 235 125M490 230C530 230 520 130 565 125M310 300C270 300 280 390 235 390M490 300C530 300 520 390 565 390M400 375V490"/>
+<g class="nucleo"><rect x="310" y="150" width="180" height="225" rx="18"/><path class="fio" d="M365 215L400 190L437 213L448 255L412 282L370 272L352 243ZM400 190L412 282M365 215L448 255M437 213L370 272M352 243L400 235L437 213"/><g id="nos"></g><text x="400" y="320">CHAT</text><text x="400" y="349">CLEAN</text></g>
+<g id="cartoes"></g></svg></header>
+<main><div id="secoes"></div><section><h2>Todas as conversas</h2><div class="filtros"><input id="busca" type="search" placeholder="Buscar conversa ou motivo" aria-label="Buscar conversa ou motivo"><span id="classes" class="filtros"></span></div><p id="total" aria-live="polite"></p><div class="rola"><table><thead><tr><th>Nº</th><th>Classe</th><th>Data</th><th>Conversa</th><th>Motivo</th></tr></thead><tbody id="linhas"></tbody></table></div></section></main>
+<script>
+const D={"titulo": "Chat Clean", "resumo": "Exemplo com dados fictícios: 9 conversas analisadas e nenhuma excluída.", "secoes": [{"titulo": "Riscos antes da limpeza", "itens": ["Site da padaria: o projeto não tem cópia fora do computador.", "Uma conversa contém uma chave de acesso. Revogue a chave; excluir a conversa não basta."]}, {"titulo": "Conhecimento preservado", "tabela": [["Projeto", "Decisão", "Pendência"], ["Biblioteca do bairro", "Funcionar sem internet", "Testar no celular"], ["Site da padaria", "Pedidos por mensagem", "Publicar"]]}, {"titulo": "Candidatas à exclusão", "textos": ["Cada exclusão precisa de uma confirmação própria."], "tabela": [["Conversa", "Por que excluir", "O que fica preservado"], ["Site da padaria (cópia)", "Cópia integral", "Conversa original"], ["teste", "Vazia", "Nada a preservar"]]}], "conversas": [{"n": 0, "classe": "A", "data": "10/03/2026", "titulo": "Aplicativo da biblioteca do bairro", "motivo": "Conversa principal do projeto, com as decisões"}, {"n": 1, "classe": "A", "data": "11/03/2026", "titulo": "Site da padaria", "motivo": "Projeto ativo; falta publicar"}, {"n": 2, "classe": "B", "data": "12/03/2026", "titulo": "Como fazer cópia de segurança", "motivo": "Passo a passo reaproveitável"}, {"n": 3, "classe": "B", "data": "13/03/2026", "titulo": "Comparação de bancos de dados", "motivo": "Referência técnica"}, {"n": 4, "classe": "B", "data": "14/03/2026", "titulo": "Modelo de planilha de gastos", "motivo": "Fórmulas usadas em outro projeto"}, {"n": 5, "classe": "C", "data": "15/03/2026", "titulo": "Tradução de um convite", "motivo": "Tarefa concluída"}, {"n": 6, "classe": "C", "data": "16/03/2026", "titulo": "Erro na impressora", "motivo": "Dúvida resolvida"}, {"n": 7, "classe": "D", "data": "17/03/2026", "titulo": "Site da padaria (cópia)", "motivo": "Nenhuma resposta exclusiva"}, {"n": 8, "classe": "D", "data": "18/03/2026", "titulo": "teste", "motivo": "Conversa sem conteúdo"}]},N={A:'Essencial',B:'Relevante',C:'Temporário',D:'Descartável'},$=i=>document.getElementById(i),R=document.documentElement;
+const el=(t,x)=>{const e=document.createElement(t);if(x!=null)e.textContent=x;return e},conta=k=>D.conversas.filter(c=>c.classe===k).length;
+$('titulo').textContent=D.titulo||'Chat Clean';$('resumo').textContent=D.resumo||'';
+const svg=(t,a,x)=>{const e=document.createElementNS('http://www.w3.org/2000/svg',t);for(const k in a)e.setAttribute(k,a[k]);if(x!=null)e.textContent=x;return e};
+[['A',25,65,-3],['B',565,65,3],['C',25,330,3],['D',565,330,-3]].forEach(([k,x,y,g])=>{const c=svg('g',{class:'cartao',transform:`rotate(${g} ${x+105} ${y+60})`});c.append(svg('rect',{x,y,width:210,height:120,rx:14}),svg('text',{x:x+18,y:y+38},N[k].toUpperCase()),svg('text',{x:x+18,y:y+94,class:'num'},conta(k)));$('cartoes').append(c)});
+[[365,215],[400,190],[437,213],[448,255],[412,282],[370,272],[352,243],[400,235]].forEach(([cx,cy])=>$('nos').append(svg('circle',{class:'ponto',cx,cy,r:5})));
+for(let i=0;i<90;i++)$('pontos').append(svg('circle',{class:'ponto',cx:i*137.5%800,cy:i*89.3%560,r:i%7?1.2:2.4,opacity:.25+i%4*.15}));
+for(const s of D.secoes||[]){const b=el('section');b.append(el('h2',s.titulo));for(const t of s.textos||[])b.append(el('p',t));
+if(s.itens){const u=el('ul');u.append(...s.itens.map(i=>el('li',i)));b.append(u)}
+if(s.tabela){const r=el('div'),t=el('table');r.className='rola';s.tabela.forEach((l,i)=>{const w=el('tr');w.append(...l.map(v=>el(i?'td':'th',v)));t.append(w)});r.append(t);b.append(r)}$('secoes').append(b)}
+const ler=k=>{try{return localStorage.getItem(k)}catch{return null}},gravar=(k,v)=>{try{v?localStorage.setItem(k,v):localStorage.removeItem(k)}catch{}};
+function tema(t,c){if(![...$('tema').options].some(o=>o.value===t))t='neural';if(t==='basica')c=null;R.dataset.tema=t;c?R.style.setProperty('--cor',c):R.style.removeProperty('--cor');$('tema').value=t;$('rotulo-cor').hidden=t==='basica';$('rotulo-cor').style.display=t==='basica'?'none':'';if(t!=='basica')$('cor').value=getComputedStyle(R).getPropertyValue('--cor').trim();gravar('cc-tema',t);gravar('cc-cor',c)}
+$('tema').onchange=e=>tema(e.target.value,null);$('cor').oninput=e=>tema(R.dataset.tema,e.target.value);$('padrao').onclick=()=>tema('neural',null);tema(ler('cc-tema')||'neural',ler('cc-cor'));
+let classe='';const sem=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
+function lista(){const q=sem($('busca').value),r=D.conversas.filter(c=>(!classe||c.classe===classe)&&sem([c.n,c.data,c.titulo,c.motivo].join(' ')).includes(q));$('total').textContent=`${r.length} de ${D.conversas.length} conversas`;$('linhas').replaceChildren(...r.map(c=>{const l=el('tr');l.append(...[c.n,`${c.classe} ${N[c.classe]}`,c.data,c.titulo,c.motivo].map(v=>el('td',v)));return l}))}
+for(const k of ['',...'ABCD']){const b=el('button',k?`${N[k]} ${conta(k)}`:'Todas');b.setAttribute('aria-pressed',!k);b.onclick=()=>{classe=k;for(const x of $('classes').children)x.setAttribute('aria-pressed',x===b);lista()};$('classes').append(b)}
+$('busca').oninput=lista;lista();
+</script></body></html>

@@ -1,0 +1,7 @@
+# Saídas têm trechos das suas conversas: só o exemplo fictício entra no Git
+*.json
+*.html
+!modelo.html
+!exemplo/analise.json
+!exemplo/painel.html
+__pycache__/
