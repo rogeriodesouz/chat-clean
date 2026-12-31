@@ -9,7 +9,7 @@ Skill em português para o Claude Code que audita o histórico de conversas em m
 - Aponta possíveis credenciais expostas, sem mostrar o valor.
 - Orienta o Claude a conferir se cada projeto tem cópia antes de sugerir a exclusão.
 - Gera um painel HTML com busca, filtros e as aparências Neural, Arquivo antigo, Claro e Básica.
-- Mostra cada classe numa esfera sobre uma superfície animada com curvas de nível: quanto mais conversas, mais alto o pico. Clique na esfera para abrir a lista.
+- Mostra as classes como satélites em órbita: quanto maior, mais conversas; quanto mais perto do Sol, mais importante. Clique num satélite para abrir a lista. O menu "Cena" troca para um relevo com curvas de nível.
 
 Para ver o painel, baixe o repositório e abra `exemplo/painel.html`. Os dados do exemplo são fictícios.
 

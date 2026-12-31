@@ -14,10 +14,10 @@ body{margin:0;background:var(--fundo);color:var(--texto);font:16px/1.6 "Segoe UI
 select,input,button{font:inherit;color:var(--texto);background:var(--painel);border:1px solid var(--linha);border-radius:8px;padding:7px 10px}
 input[type=color]{width:42px;height:38px;padding:3px}button{cursor:pointer}
 .capa{max-width:1240px;margin:auto;padding:24px;display:grid;grid-template-columns:minmax(260px,1fr) minmax(0,2fr);gap:24px;align-items:center}
-[data-tema=neural] .capa{max-width:none;padding-inline:max(24px,calc(50vw - 596px));background:radial-gradient(circle at 68% 55%,#0b3a68 0,transparent 48%)}
+[data-tema=neural] .capa{max-width:none;padding-inline:max(24px,calc(50vw - 596px));background:radial-gradient(closest-side at 68% 50%,#0b3a68,transparent)}
 h1{font-size:clamp(34px,4.4vw,60px);line-height:1.05;margin:0 0 14px}h2{font-size:24px;line-height:1.25;margin:0 0 12px;color:var(--cor)}
 .capa p{margin:0 0 12px;color:var(--suave)}canvas{width:100%;aspect-ratio:10/9;display:block}
-[data-tema=basica] :is(canvas,#pausa,#legenda){display:none}[data-tema=basica] .capa{grid-template-columns:1fr}
+[data-tema=basica] :is(canvas,#pausa,#legenda,#rotulo-cena){display:none}[data-tema=basica] .capa{grid-template-columns:1fr}
 main{max-width:1240px;margin:auto;padding:0 24px 24px}
 section{background:var(--painel);border:1px solid var(--linha);border-radius:12px;padding:24px;margin-top:24px}
 .rola{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:15px}th,td{text-align:left;vertical-align:top;padding:9px 14px 9px 0;border-bottom:1px solid var(--linha)}th{color:var(--suave)}
@@ -25,7 +25,7 @@ section{background:var(--painel);border:1px solid var(--linha);border-radius:12p
 [data-tema=basica] button[aria-pressed=true]{background:Highlight;color:HighlightText}
 @media(max-width:800px){.capa{grid-template-columns:1fr;padding:20px 16px}.barra{padding:10px 16px}main{padding:0 16px 16px}section{padding:16px}}
 </style></head><body>
-<div class="barra"><b>Chat Clean</b><label>Aparência <select id="tema"><option value="neural">Neural</option><option value="arquivo">Arquivo antigo</option><option value="claro">Claro</option><option value="basica">Básica</option></select></label><label id="rotulo-cor">Destaque <input type="color" id="cor"></label><button id="pausa">Pausar</button><button id="padrao">Restaurar</button></div>
+<div class="barra"><b>Chat Clean</b><label>Aparência <select id="tema"><option value="neural">Neural</option><option value="arquivo">Arquivo antigo</option><option value="claro">Claro</option><option value="basica">Básica</option></select></label><label id="rotulo-cor">Destaque <input type="color" id="cor"></label><label id="rotulo-cena">Cena <select id="cena"><option value="solar">Sistema solar</option><option value="relevo">Relevo</option></select></label><button id="pausa">Pausar</button><button id="padrao">Restaurar</button></div>
 <header class="capa"><div><h1 id="titulo"></h1><p id="resumo"></p><p id="legenda"></p></div>
 <canvas id="holo" aria-hidden="true"></canvas></header>
 <main><div id="secoes"></div><section><h2>Todas as conversas</h2><div class="filtros"><input id="busca" type="search" placeholder="Buscar conversa ou motivo" aria-label="Buscar conversa ou motivo"><span id="classes" class="filtros"></span></div><p id="total" aria-live="polite"></p><div class="rola"><table><thead><tr><th>Nº</th><th>Classe</th><th>Data</th><th>Conversa</th><th>Motivo</th></tr></thead><tbody id="linhas"></tbody></table></div></section></main>
@@ -37,7 +37,7 @@ $('titulo').textContent=D.titulo||'Chat Clean';$('resumo').textContent=D.resumo|
 const tela=$('holo'),maior=Math.max(1,...[...'ABCD'].map(conta));let g=tela.getContext('2d');
 let mestra=1;for(let b=1;mestra<maior/4;b*=10)for(const m of [1,2,5])if(mestra<maior/4)mestra=m*b;
 const passo=mestra/5,cotas=[];for(let i=-3;i*passo*2<maior-passo/9;i++)if(i)cotas.push(i*passo*2);for(let n=mestra;n<maior-passo/9;n+=mestra)cotas.push(n);
-$('legenda').textContent=`Relevo: quanto mais conversas na classe, mais alto o pico. No mapa, linha grossa a cada ${mestra} ${mestra>1?'conversas':'conversa'}. As ondas entre eles são só visuais. Clique numa esfera para ver as conversas.`;
+const LEGENDA={solar:'Cada satélite é uma classe: quanto maior, mais conversas; quanto mais perto do Sol, mais importante. Clique num satélite para ver as conversas.',relevo:`Relevo: quanto mais conversas na classe, mais alto o pico. No mapa, linha grossa a cada ${mestra} ${mestra>1?'conversas':'conversa'}. As ondas entre eles são só visuais. Clique numa esfera para ver as conversas.`};
 const picos=[['A',-.64,-.6],['B',.64,-.6],['C',-1.04,.6],['D',1.04,.6],['',0,0]].map(([k,x,y],i)=>({k,x,y,i,h:k?conta(k):0,v:0}));
 const sino=(x,y,p)=>Math.exp(-((x-p.x)**2+(y-p.y)**2)/.17);
 for(const p of picos)p.peso=p.h;for(let q=0;q<40;q++)for(const p of picos)p.peso+=p.h-picos.reduce((s,o)=>s+o.peso*sino(p.x,p.y,o),0);
@@ -82,18 +82,49 @@ if(p.v>.02)for(let i=0;i<2;i++){const f=(tempo*.9+i/2)%1;contorno(1+f*.4);traco(
 if(p.k){const l=[];for(let m=0;m<8;m++)l.push(Array.from({length:19},(_,i)=>girar(-P/2+i*P/18,giro+m*P/4)));for(let a=-2;a<3;a++)l.push(Array.from({length:37},(_,i)=>girar(a*P/6,i*P/18)));linhas(l)}
 else{const n=nos.map(([a,b])=>girar(a,b+giro)),l=[];nos.forEach((_,i)=>[3,5].forEach(d=>{if(n[i+d])l.push([n[i],n[i+d]])}));linhas(l);g.fillStyle=cor;for(const q of n){g.globalAlpha=q[2]>0?1:.35;g.beginPath();g.arc(q[0],q[1],q[2]>0?4.5:3,0,2*P);g.fill()}}
 g.restore();return [x,y,r]}
+// Sistema solar: o núcleo é o Sol e cada classe é um satélite. As texturas são geradas aqui, sem imagens externas.
+const TL=256,TA=128,acaso=(x,y)=>{const n=Math.sin(x*127.1+y*311.7)*43758.5453;return n-Math.floor(n)};
+// ruído que se repete na horizontal, para a textura dar a volta no astro sem emenda
+function ruido(x,y,rep){const i=Math.floor(x),j=Math.floor(y),u=x-i,v=y-j,a=u*u*(3-2*u),b=v*v*(3-2*v),q=(m,n)=>acaso(((m%rep)+rep)%rep,n);return (q(i,j)*(1-a)+q(i+1,j)*a)*(1-b)+(q(i,j+1)*(1-a)+q(i+1,j+1)*a)*b}
+const nuvem=(x,y,f)=>{let s=0,a=.5;for(let o=0;o<4;o++){s+=a*ruido(x*f,y*f/2+o*17,f);f*=2;a/=2}return s/.94};
+// satélite: solo cinza com crateras (fundo escuro, borda clara); cada classe tem as suas
+function satelite(n){const P=Math.PI,crateras=Array.from({length:46},(_,i)=>{const z=acaso(i,n)*2-1,a=acaso(i,n+7)*2*P,q=Math.sqrt(1-z*z);return [q*Math.cos(a),q*Math.sin(a),z,.07+.27*acaso(i,n+13)**3]});
+return (x,y)=>{const a=x*2*P,b=(y-.5)*P,X=Math.cos(b)*Math.cos(a),Y=Math.cos(b)*Math.sin(a),Z=Math.sin(b);let v=112+95*nuvem(x,y+n,7);for(const [i,j,k,r] of crateras){const c=X*i+Y*j+Z*k;if(c<.93)continue;const d=Math.acos(Math.min(1,c))/r;if(d<.82)v*=.74+.1*d;else if(d<1.08)v*=1.2}return [v,v*1.01,v*1.05]}}
+const TINTA={A:satelite(1),B:satelite(2),C:satelite(3),D:satelite(4),
+'':(x,y)=>{const n=nuvem(x,y,12);return n>.6?[255,246,190]:mistura([232,104,8],[255,206,48],n*1.6)}};
+const textura={};for(const k in TINTA){const a=textura[k]=new Uint8Array(TL*TA*3);for(let j=0;j<TA;j++)for(let i=0;i<TL;i++)a.set(TINTA[k](i/TL,j/TA).map(v=>Math.max(0,Math.min(255,v))),(j*TL+i)*3)}
+const GL=176,globo=new OffscreenCanvas(GL,GL),gg=globo.getContext('2d'),pele=gg.createImageData(GL,GL),pontos=[];
+for(let j=0;j<GL;j++)for(let i=0;i<GL;i++){const x=(i+.5)/GL*2-1,y=(j+.5)/GL*2-1,q=x*x+y*y;if(q>1)continue;const z=Math.sqrt(1-q),u=x*.95+y*.31,v=y*.95-x*.31;pontos.push([(j*GL+i)*4,x,y,z,Math.atan2(u,z)/2/Math.PI*TL+TL,Math.min(TA-1,Math.floor((Math.asin(Math.max(-1,Math.min(1,v)))/Math.PI+.5)*TA))*TL,Math.min(1,(1-Math.sqrt(q))*GL/3)])}
+// luz: direção de onde vem o Sol; sem ela, o astro brilha por conta própria
+function globar(k,giro,luz){const a=textura[k],o=pele.data,volta=((giro%1)+1)%1*TL;for(const [q,x,y,z,lon,lat,borda] of pontos){const c=(lat+(Math.floor(lon+volta)&TL-1))*3,b=luz?.2+1.05*Math.max(0,x*luz[0]+y*luz[1]+z*.42):.72+.4*z;o[q]=a[c]*b;o[q+1]=a[c+1]*b;o[q+2]=a[c+2]*b;o[q+3]=borda*255}gg.putImageData(pele,0,0)}
+const SOL=[290,300],ORBITA={A:[158,0],B:[210,1.45],C:[258,3.3],D:[304,5]};let orbita=.5;
+const naOrbita=(rx,a)=>{const x=rx*Math.cos(a),y=rx*.5*Math.sin(a);return [SOL[0]+rx*.33+x*.995+y*.1,SOL[1]-x*.1+y*.995]};
+function ceu(){for(const [x,y,r,c,a] of [[560,170,300,cores.cor,.2],[330,430,260,cores.vale,.2],[700,400,220,cores.cor,.14],[150,130,200,cores.vale,.16]]){const b=g.createRadialGradient(x,y,0,x,y,r);b.addColorStop(0,c);b.addColorStop(1,c+'00');g.globalAlpha=a;g.fillStyle=b;g.fillRect(0,0,800,576)}
+for(let i=0;i<240;i++){g.globalAlpha=.2+acaso(i,3)*.6;g.fillStyle=i%9?cores.texto:cores.cor;g.beginPath();g.arc(acaso(i,1)*800,acaso(i,2)*576,.5+acaso(i,4)**4*1.8,0,7);g.fill()}
+// o céu some aos poucos nas bordas, para não terminar num corte reto
+g.globalCompositeOperation='destination-in';g.globalAlpha=1;for(const [x,y] of [[800,0],[0,576]]){const b=g.createLinearGradient(0,0,x,y);for(const [q,c] of [[0,'#0000'],[.14,'#000'],[.86,'#000'],[1,'#0000']])b.addColorStop(q,c);g.fillStyle=b;g.fillRect(0,0,800,576)}g.globalCompositeOperation='source-over';
+for(const k in ORBITA)for(let i=0;i<120;i++){const a=i*Math.PI/60,perto=(Math.sin(a+.05)+1)/2;g.beginPath();g.moveTo(...naOrbita(ORBITA[k][0],a));g.lineTo(...naOrbita(ORBITA[k][0],a+Math.PI/60+.004));g.strokeStyle=cores.cor;g.globalAlpha=.1+.2*perto;g.lineWidth=2+4*perto;g.stroke();g.strokeStyle=cores.texto;g.globalAlpha=.3+.5*perto;g.lineWidth=.7+perto;g.stroke()}}
+function astro(p,cor){const P=Math.PI,sol=!p.k,a=sol?0:orbita+ORBITA[p.k][1],[x,y]=sol?SOL:naOrbita(ORBITA[p.k][0],a),perto=sol?1:1+.14*Math.sin(a),raio=sol?60:(17+20*Math.sqrt(p.h/maior))*perto,r=raio*(1+p.v*(.14+.04*Math.sin(tempo*6)));Object.assign(p,{sx:x,sy:y,raio});
+g.save();g.translate(x,y);const brilho=g.createRadialGradient(0,0,r*.8,0,0,r*(sol?2:1.6)),tom=sol?'#ffb526':cor;brilho.addColorStop(0,tom);brilho.addColorStop(1,tom+'00');g.fillStyle=brilho;g.globalAlpha=sol?.6+.1*Math.sin(tempo*1.7):.22+.4*p.v;g.beginPath();g.arc(0,0,r*2,0,2*P);g.fill();
+const d=Math.hypot(SOL[0]-x,SOL[1]-y)||1;globar(p.k,tempo*(sol?.03:.09),sol?null:[(SOL[0]-x)/d,(SOL[1]-y)/d]);
+g.globalAlpha=1;const faixas=p.v>.02?44:1;for(let f=0;f<faixas;f++)g.drawImage(globo,0,f*GL/faixas,GL,GL/faixas,-r+p.v*r*.09*Math.sin(f*.3-tempo*8),-r+f*2*r/faixas,2*r,2*r/faixas+.4);
+if(p.v>.02){g.strokeStyle=sol?'#ffd35c':cor;for(let i=0;i<2;i++){const f=(tempo*.9+i/2)%1;g.beginPath();for(let q=0;q<72;q++){const b=q*P/36,o=r*(1.06+f*.45)*onda(p,b);g.lineTo(o*Math.cos(b),o*Math.sin(b))}g.closePath();traco((1-f)*.85*p.v,1.8)}}
+g.restore();return [x,y,r]}
 let tempo=0,antes=0,parado=matchMedia('(prefers-reduced-motion:reduce)').matches;
-function desenhar(){const w=tela.clientWidth;if(!w)return;const d=Math.min(devicePixelRatio||1,2),k=w/800,L=Math.round(w*d),H=Math.round(L*.9);if(tela.width!==L||tela.height!==H){tela.width=L;tela.height=H}
-const e=getComputedStyle(R),v=n=>e.getPropertyValue(n).trim();cores={cor:v('--cor'),fundo:v('--fundo'),painel:v('--painel'),texto:v('--texto'),valor:v('--valor'),vale:v('--vale')};const cor=cores.cor,c=[L,...Object.values(cores)].join();
-if(c!==chave){chave=c;const [vl,cr,vr,fd]=[cores.vale,cores.cor,cores.valor,cores.painel].map(rgb);escala=Array.from({length:32},(_,i)=>{const f=i/31,m=f<.4?mistura(vl,cr,f/.4):mistura(cr,vr,(f-.4)/.6);return [mistura(fd,m,.3+.35*f),mistura(fd,m,.85)].map(c=>`rgb(${c})`)});fundo=new OffscreenCanvas(L,H);const antes=g;g=fundo.getContext('2d');g.scale(k*d,k*d);terreno(k);g=antes;relevo=null}
+function desenhar(){const w=tela.clientWidth;if(!w)return;const solar=$('cena').value==='solar',d=Math.min(devicePixelRatio||1,2),k=w/800,L=Math.round(w*d),H=Math.round(L*(solar?.72:.9));if(tela.width!==L||tela.height!==H){tela.width=L;tela.height=H}
+const e=getComputedStyle(R),v=n=>e.getPropertyValue(n).trim();cores={cor:v('--cor'),fundo:v('--fundo'),painel:v('--painel'),texto:v('--texto'),valor:v('--valor'),vale:v('--vale')};const cor=cores.cor,c=[L,solar,...Object.values(cores)].join();
+if(c!==chave){chave=c;const [vl,cr,vr,fd]=[cores.vale,cores.cor,cores.valor,cores.painel].map(rgb);escala=Array.from({length:32},(_,i)=>{const f=i/31,m=f<.4?mistura(vl,cr,f/.4):mistura(cr,vr,(f-.4)/.6);return [mistura(fd,m,.3+.35*f),mistura(fd,m,.85)].map(c=>`rgb(${c})`)});fundo=new OffscreenCanvas(L,H);const antes=g;g=fundo.getContext('2d');g.scale(k*d,k*d);solar?ceu():terreno(k);g=antes;relevo=null}
 // a malha é a parte pesada e se move devagar: refaz um quadro sim, outro não
-if(!relevo||parado||++vez%2){relevo??=new OffscreenCanvas(L,H);const antes=g;g=relevo.getContext('2d');g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,L,H);g.setTransform(k*d,0,0,k*d,0,0);g.textAlign='center';ondular();mapa(k);superficie();eixo(k);g=antes}
-g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,L,H);g.globalAlpha=1;g.drawImage(fundo,0,0);g.drawImage(relevo,0,0);g.setTransform(k*d,0,0,k*d,0,0);g.lineJoin='round';g.textAlign='center';g.strokeStyle=cor;let convite;
+if(!solar&&(!relevo||parado||++vez%2)){relevo??=new OffscreenCanvas(L,H);const antes=g;g=relevo.getContext('2d');g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,L,H);g.setTransform(k*d,0,0,k*d,0,0);g.textAlign='center';ondular();mapa(k);superficie();eixo(k);g=antes}
+g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,L,H);g.globalAlpha=1;g.drawImage(fundo,0,0);if(!solar)g.drawImage(relevo,0,0);g.setTransform(k*d,0,0,k*d,0,0);g.lineJoin='round';g.textAlign='center';g.strokeStyle=cor;let convite;
 // a leitura sobe pelas cotas, no relevo e no mapa ao mesmo tempo
-const f=tempo*.22%1,brilho=Math.sin(f*Math.PI);for(const b of [MAPA,SOLO]){curva(passo*.5+f*(maior-passo*.5),b);traco(brilho,2.6)}
+if(!solar){const f=tempo*.22%1,brilho=Math.sin(f*Math.PI);for(const b of [MAPA,SOLO]){curva(passo*.5+f*(maior-passo*.5),b);traco(brilho,2.6)}}
 const nome=Math.max(20,11/k);
-picos.forEach((p,i)=>{g.strokeStyle=cor;const [x,y,r]=esfera(p,tempo*(i%2?-.8:.8)+i,cor);if(p.k){escrever(N[p.k].toUpperCase(),x,y-r-12,nome,cores.texto);escrever(conta(p.k),x,y+16,46,cores.valor)}else{escrever('CHAT',x,y-3,nome+4,cor);escrever('CLEAN',x,y+nome+3,nome+4,cor)}if(p===alvo)convite=[x,y+r*1.12+nome]});if(convite)escrever(alvo.k?'VER CONVERSAS':'VER TODAS',...convite,nome*.9,cores.valor)}
-function quadro(a){if(parado)return;requestAnimationFrame(quadro);if(a-antes<32)return;tempo+=Math.min(a-antes,100)/1000;antes=a;for(const p of picos)p.v+=((p===alvo)-p.v)*.2;desenhar()}
+if(solar)for(const [p,x,y,r] of picos.map(p=>[p,p.k?Math.sin(orbita+ORBITA[p.k][1]):0]).sort((a,b)=>a[1]-b[1]).map(([p])=>[p,...astro(p,cor)])){if(p.k){escrever(N[p.k].toUpperCase(),x,y-r-10,nome*.9,cores.texto);escrever(conta(p.k),x,y+r*.36,Math.max(r,nome*1.1),cores.valor)}else{escrever('CHAT',x,y-3,nome+2,cores.texto);escrever('CLEAN',x,y+nome+1,nome+2,cores.texto)}if(p===alvo)convite=[x,y+r*1.12+nome]}
+else picos.forEach((p,i)=>{g.strokeStyle=cor;const [x,y,r]=esfera(p,tempo*(i%2?-.8:.8)+i,cor);if(p.k){escrever(N[p.k].toUpperCase(),x,y-r-12,nome,cores.texto);escrever(conta(p.k),x,y+16,46,cores.valor)}else{escrever('CHAT',x,y-3,nome+4,cor);escrever('CLEAN',x,y+nome+3,nome+4,cor)}if(p===alvo)convite=[x,y+r*1.12+nome]});if(convite)escrever(alvo.k?'VER CONVERSAS':'VER TODAS',...convite,nome*.9,cores.valor)}
+function quadro(a){if(parado)return;requestAnimationFrame(quadro);if(a-antes<32)return;tempo+=Math.min(a-antes,100)/1000;antes=a;for(const p of picos)p.v+=((p===alvo)-p.v)*.2;
+// os satélites esperam quando o mouse está sobre um deles, para o clique não errar
+if(!alvo)orbita+=.004;desenhar()}
 function mover(p){parado=p;$('pausa').textContent=p?'Animar':'Pausar';p?desenhar():requestAnimationFrame(quadro)}
 let alvo;
 function mirar(e){const c=tela.getBoundingClientRect(),k=c.width/800,x=(e.clientX-c.left)/k,y=(e.clientY-c.top)/k,d=p=>Math.hypot(p.sx-x,p.sy-y),novo=picos.filter(p=>d(p)<p.raio+8).sort((a,b)=>d(a)-d(b))[0];
@@ -107,7 +138,8 @@ if(s.itens){const u=el('ul');u.append(...s.itens.map(i=>el('li',i)));b.append(u)
 if(s.tabela){const r=el('div'),t=el('table');r.className='rola';s.tabela.forEach((l,i)=>{const w=el('tr');w.append(...l.map(v=>el(i?'td':'th',v)));t.append(w)});r.append(t);b.append(r)}$('secoes').append(b)}
 const ler=k=>{try{return localStorage.getItem(k)}catch{return null}},gravar=(k,v)=>{try{v?localStorage.setItem(k,v):localStorage.removeItem(k)}catch{}};
 function tema(t,c){if(![...$('tema').options].some(o=>o.value===t))t='neural';if(t==='basica')c=null;R.dataset.tema=t;c?R.style.setProperty('--cor',c):R.style.removeProperty('--cor');$('tema').value=t;$('rotulo-cor').hidden=t==='basica';$('rotulo-cor').style.display=t==='basica'?'none':'';if(t!=='basica')$('cor').value=getComputedStyle(R).getPropertyValue('--cor').trim();gravar('cc-tema',t);gravar('cc-cor',c);desenhar()}
-$('tema').onchange=e=>tema(e.target.value,null);$('cor').oninput=e=>tema(R.dataset.tema,e.target.value);$('padrao').onclick=()=>tema('neural',null);tema(ler('cc-tema')||'neural',ler('cc-cor'));mover(parado);
+$('tema').onchange=e=>tema(e.target.value,null);$('cor').oninput=e=>tema(R.dataset.tema,e.target.value);function cena(c){$('cena').value=c==='relevo'?c:'solar';c=$('cena').value;tela.style.aspectRatio=c==='solar'?'1/.72':'';$('legenda').textContent=LEGENDA[c];gravar('cc-cena',c==='solar'?null:c);alvo=undefined;for(const p of picos)p.v=0;desenhar()}
+$('cena').onchange=e=>cena(e.target.value);$('padrao').onclick=()=>{cena('solar');tema('neural',null)};cena(ler('cc-cena'));tema(ler('cc-tema')||'neural',ler('cc-cor'));mover(parado);
 let classe='';const sem=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
 function lista(){const q=sem($('busca').value),r=D.conversas.filter(c=>(!classe||c.classe===classe)&&sem([c.n,c.data,c.titulo,c.motivo].join(' ')).includes(q));$('total').textContent=`${r.length} de ${D.conversas.length} conversas`;$('linhas').replaceChildren(...r.map(c=>{const l=el('tr');l.append(...[c.n,`${c.classe} ${N[c.classe]}`,c.data,c.titulo,c.motivo].map(v=>el('td',v)));return l}))}
 for(const k of ['',...'ABCD']){const b=el('button',k?`${N[k]} ${conta(k)}`:'Todas');b.setAttribute('aria-pressed',!k);b.onclick=()=>{classe=k;for(const x of $('classes').children)x.setAttribute('aria-pressed',x===b);lista()};$('classes').append(b)}
